@@ -1,3 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Nayana — 2027</title>
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --card: #141417;
+      --ink: #f5f5f7;
+      --muted: #a1a1aa;
+      --sun: #facc15;
+      --line: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1d1d22 0%, var(--bg) 65%);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    canvas#sky {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.65);
+      text-align: center;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .sun { color: var(--sun); }
+    h1 {
+      font-size: 32px;
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    h1 span {
+      display: block;
+      color: var(--sun);
+      font-size: 38px;
+      margin-top: 4px;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+    .timer {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 22px 0;
+    }
+    .box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 6px;
+    }
+    .num { font-size: 20px; font-weight: 700; color: var(--sun); }
+    .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--ink);
+      color: var(--bg);
+      transition: transform 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .letter {
+      display: none;
+      margin-top: 18px;
+      text-align: left;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      animation: fadeUp 0.45s ease;
+    }
+    .letter.open { display: block; }
+    .letter p {
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: #e4e4e7;
+      margin-bottom: 12px;
+    }
+    .letter p:last-child { margin-bottom: 0; color: var(--sun); font-weight: 600; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+
+  <main class="wrap">
+    <div class="tag"><span class="sun">🌻</span> Sunflower × 2027</div>
+    <h1>Happy New Year<span>Nayana</span></h1>
+    <p class="sub">From 09 Nov 2024 to every sunrise ahead — still my favorite view.</p>
+
+    <div class="timer" aria-label="Countdown to 2027">
+      <div class="box"><div class="num" id="d">00</div><div class="lbl">Days</div></div>
+      <div class="box"><div class="num" id="h">00</div><div class="lbl">Hours</div></div>
+      <div class="box"><div class="num" id="m">00</div><div class="lbl">Mins</div></div>
+      <div class="box"><div class="num" id="s">00</div><div class="lbl">Secs</div></div>
+    </div>
+
+    <button class="btn" id="openBtn" type="button">Tap to Open Your 2027 Note ✦</button>
+
+    <section class="letter" id="letter">
+      <p>Hey buggalu,</p>
+      <p>In a noisy world, you’re still my calmest frame. May 2027 bring you soft mornings, loud laughs, and every sunflower you deserve.</p>
+      <p>— Yours, Sridesh</p>
+    </section>
+  </main>
+
+  <script>
+    const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+    const pad = n => String(Math.max(0, n)).padStart(2, '0');
+    function tick() {
+      const diff = target - Date.now();
+      document.getElementById('d').textContent = pad(Math.floor(diff / 86400000));
+      document.getElementById('h').textContent = pad(Math.floor((diff / 3600000) % 24));
+      document.getElementById('m').textContent = pad(Math.floor((diff / 60000) % 60));
+      document.getElementById('s').textContent = pad(Math.floor((diff / 1000) % 60));
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    let sparks = [];
+    function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+    resize();
+    addEventListener('resize', resize);
+
+    function burst(x, y, count = 28) {
+      const colors = ['#facc15', '#ffffff', '#fde047', '#d4d4d8'];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const speed = 1.5 + Math.random() * 4.2;
+        sparks.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          color: colors[i % colors.length]
+        });
+      }
+    }
+
+    addEventListener('pointerdown', e => burst(e.clientX, e.clientY, 24));
+    document.getElementById('openBtn').addEventListener('click', e => {
+      document.getElementById('letter').classList.toggle('open');
+      const r = e.currentTarget.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top, 42);
+    });
+
+    (function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      sparks = sparks.filter(p => p.life > 0.02);
+      for (const p of sparks) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06;
+        p.life *= 0.96;
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
 
       
         
